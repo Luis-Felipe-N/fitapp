@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id               String    @id @default(cuid())
+  name             String?
+  email            String?   @unique
+  emailVerified    DateTime?
+  image            String?
+  dailyKcalGoal    Int       @default(2100)
+  dailyProteinGoal Int       @default(165)
+  dailyCarbsGoal   Int       @default(200)
+  dailyFatGoal     Int       @default(60)
+  accounts         Account[]
+  sessions         Session[]
+  foods            Food[]
+  mealLogs         MealLog[]
+  dailyMetrics     DailyMetric[]
+  scheduleItems    ScheduleItem[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Food {
+  id             String    @id @default(cuid())
+  userId         String
+  name           String
+  kcalPer100g    Float
+  proteinPer100g Float
+  carbsPer100g   Float
+  fatPer100g     Float
+  isRecipe       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mealLogs       MealLog[]
+
+  @@index([userId])
+}
+
+model MealLog {
+  id         String   @id @default(cuid())
+  userId     String
+  foodId     String
+  grams      Float
+  mealType   String
+  consumedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food       Food     @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consumedAt])
+}
+
+model DailyMetric {
+  id             String   @id @default(cuid())
+  userId         String
+  date           String
+  waterMl        Int      @default(0)
+  steps          Int      @default(0)
+  sleepHours     Float    @default(0)
+  workoutMinutes Int      @default(0)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model ScheduleItem {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  title     String
+  startTime String
+  endTime   String
+  category  String
+  completed Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}

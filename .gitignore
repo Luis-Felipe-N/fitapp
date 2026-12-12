@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Dados pessoais exportados
+conversa_dieta.json
+historico_dieta.json
