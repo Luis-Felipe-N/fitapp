@@ -30,7 +30,7 @@ export function LoginScreen() {
             : "Email ou senha inválidos."
         );
       } else {
-        router.refresh();
+        window.location.assign("/");
       }
     } finally {
       setLoading(false);
