@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -72,6 +72,11 @@ export function DashboardClient({
   logs: LogItem[];
   foods: FoodOption[];
 }) {
+  const [greeting, setGreeting] = useState("Olá,");
+  useEffect(() => {
+    setGreeting(getGreeting());
+  }, []);
+
   const [search, setSearch] = useState("");
   const [collapsedMeals, setCollapsedMeals] = useState<Record<string, boolean>>({});
   const [openAdd, setOpenAdd] = useState(false);
@@ -156,7 +161,7 @@ export function DashboardClient({
         {/* 1. Header */}
         <header className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-[#8E95A9]">{getGreeting()}</p>
+            <p className="text-xs text-[#8E95A9]">{greeting}</p>
             <h1 className="text-lg font-bold tracking-[-0.02em] text-[#F3F5FA]">
               {userName}
             </h1>
