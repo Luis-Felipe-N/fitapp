@@ -62,6 +62,22 @@ export async function importHistoryJson(rawJson: string) {
   const userId = await requireUserId();
   const days = HistoryImportSchema.parse(JSON.parse(rawJson));
 
+  const existingFoods = await prisma.food.findMany({
+    where: { userId },
+    select: { id: true, name: true },
+  });
+  const foodMap = new Map(
+    existingFoods.map((f) => [f.name.toLowerCase(), f.id])
+  );
+
+  const logsToCreate: {
+    userId: string;
+    foodId: string;
+    grams: number;
+    mealType: string;
+    consumedAt: Date;
+  }[] = [];
+
   for (const day of days) {
     const startOfDay = new Date(`${day.date}T00:00:00-03:00`);
     const endOfDay = new Date(`${day.date}T23:59:59.999-03:00`);
@@ -98,17 +114,10 @@ export async function importHistoryJson(rawJson: string) {
       }
       cleanName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
 
-      const factor = 100 / grams;
-      const existingFood = await prisma.food.findFirst({
-        where: {
-          userId,
-          name: { equals: cleanName, mode: "insensitive" },
-        },
-      });
-
-      const food =
-        existingFood ??
-        (await prisma.food.create({
+      let foodId = foodMap.get(cleanName.toLowerCase());
+      if (!foodId) {
+        const factor = 100 / grams;
+        const created = await prisma.food.create({
           data: {
             userId,
             name: cleanName,
@@ -117,22 +126,28 @@ export async function importHistoryJson(rawJson: string) {
             carbsPer100g: Math.round(entry.carbs * factor * 10) / 10,
             fatPer100g: Math.round(entry.fat * factor * 10) / 10,
           },
-        }));
+        });
+        foodId = created.id;
+        foodMap.set(cleanName.toLowerCase(), foodId);
+      }
 
-      await prisma.mealLog.create({
-        data: {
-          userId,
-          foodId: food.id,
-          grams,
-          mealType: entry.mealType,
-          consumedAt,
-        },
+      logsToCreate.push({
+        userId,
+        foodId,
+        grams,
+        mealType: entry.mealType,
+        consumedAt,
       });
     }
   }
 
+  if (logsToCreate.length > 0) {
+    await prisma.mealLog.createMany({ data: logsToCreate });
+  }
+
   revalidatePath("/");
   revalidatePath("/history");
+  revalidatePath("/schedule");
   revalidatePath("/foods");
 }
 
