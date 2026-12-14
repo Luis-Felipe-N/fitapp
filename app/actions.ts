@@ -21,6 +21,12 @@ export async function createMealLog(data: unknown) {
   const userId = await requireUserId();
   const parsed = MealLogInputSchema.parse(data);
 
+  const food = await prisma.food.findFirst({
+    where: { id: parsed.foodId, userId },
+    select: { id: true },
+  });
+  if (!food) throw new Error("Alimento não encontrado");
+
   await prisma.mealLog.create({
     data: {
       userId,
@@ -49,9 +55,14 @@ export async function updateMealLog(
   mealType: string
 ) {
   const userId = await requireUserId();
+  const parsed = MealLogInputSchema.pick({
+    grams: true,
+    mealType: true,
+  }).parse({ grams, mealType });
+
   await prisma.mealLog.updateMany({
     where: { id, userId },
-    data: { grams, mealType },
+    data: { grams: parsed.grams, mealType: parsed.mealType },
   });
   revalidatePath("/");
   revalidatePath("/history");

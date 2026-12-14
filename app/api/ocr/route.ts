@@ -15,6 +15,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Imagem não enviada" }, { status: 400 });
   }
 
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedTypes.includes(file.type)) {
+    return NextResponse.json({ error: "Formato de imagem inválido" }, { status: 400 });
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return NextResponse.json({ error: "Imagem excede 5MB" }, { status: 400 });
+  }
+
   const bytes = await file.arrayBuffer();
   const base64 = Buffer.from(bytes).toString("base64");
 
