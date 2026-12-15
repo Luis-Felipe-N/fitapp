@@ -32,4 +32,15 @@ body {
   color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  caret-color: #4B5CF0;
+}
+
+::selection {
+  background: #4B5CF0;
+  color: #F3F5FA;
+}
+
+*:focus-visible {
+  outline: 2px solid #4B5CF0;
+  outline-offset: 2px;
 }

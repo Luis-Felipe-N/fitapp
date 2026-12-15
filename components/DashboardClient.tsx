@@ -3,12 +3,16 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import {
+  Apple,
   Bell,
+  Coffee,
   Flame,
+  Moon,
   MoreVertical,
   Plus,
   Search,
   Trash2,
+  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { createMealLog, deleteMealLog, updateGoals } from "@/app/actions";
@@ -17,12 +21,12 @@ import { MEAL_TYPES, type MealType } from "@/lib/schemas";
 
 const MEAL_META: Record<
   MealType,
-  { label: string; emoji: string; range: string }
+  { label: string; icon: typeof Coffee; range: string }
 > = {
-  cafe: { label: "Café da Manhã", emoji: "🥐", range: "400–550 kcal" },
-  almoco: { label: "Almoço", emoji: "🍱", range: "550–750 kcal" },
-  lanche: { label: "Lanche", emoji: "🍎", range: "250–400 kcal" },
-  jantar: { label: "Jantar", emoji: "🍽️", range: "500–650 kcal" },
+  cafe: { label: "Café da Manhã", icon: Coffee, range: "400–550 kcal" },
+  almoco: { label: "Almoço", icon: UtensilsCrossed, range: "550–750 kcal" },
+  lanche: { label: "Lanche", icon: Apple, range: "250–400 kcal" },
+  jantar: { label: "Jantar", icon: Moon, range: "500–650 kcal" },
 };
 
 interface LogItem {
@@ -333,6 +337,7 @@ export function DashboardClient({
               );
               const isExpanded = !collapsedMeals[type];
               const meta = MEAL_META[type];
+              const MealIcon = meta.icon;
 
               return (
                 <div
@@ -342,6 +347,7 @@ export function DashboardClient({
                   <div className="flex items-center justify-between p-3.5">
                     <button
                       type="button"
+                      aria-expanded={isExpanded}
                       onClick={() =>
                         setCollapsedMeals((prev) => ({
                           ...prev,
@@ -350,8 +356,8 @@ export function DashboardClient({
                       }
                       className="flex flex-1 items-center gap-3 text-left min-w-0"
                     >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1E2233] text-lg">
-                        {meta.emoji}
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1E2233] text-[#7C8AF8]">
+                        <MealIcon className="h-5 w-5" />
                       </span>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-[#F3F5FA]">
